@@ -1,0 +1,8 @@
+fastapi>=0.110
+uvicorn>=0.29
+numpy
+opencv-python-headless
+pydantic>=2
+dlib-bin
+face_recognition_models
+setuptools

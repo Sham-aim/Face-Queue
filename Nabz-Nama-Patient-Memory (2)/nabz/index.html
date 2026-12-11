@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nabz-Nama · Patient Face-ID &amp; Behaviour Memory</title>
+<style>
+:root{--blue:#CFE0F1;--blue2:#A9C7E6;--cream:#FFF6D6;--card:#FFFCEF;--burg:#722F37;--burg2:#8C4551;--ink:#3B1E24;--mute:#7d5c62;--ok:#2f6b4f;--warn:#8a5a00}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+h1,h2,h3{margin:0;font-family:Georgia,"Times New Roman",serif}button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:14px}
+header .brand h1{font-size:26px}header .brand small{color:var(--mute);display:block}
+nav{display:flex;gap:6px;margin-left:auto}.tab{border:1.5px solid var(--blue2);background:var(--card);padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:600}
+.tab.on{background:var(--burg);color:var(--cream);border-color:var(--burg)}
+.duty{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.duty input{width:150px}
+input[type=text],input:not([type]){border:1.5px solid var(--blue2);background:var(--card);border-radius:12px;padding:9px 12px;width:100%}
+.card{background:var(--card);border:1.5px solid var(--blue2);border-radius:20px;padding:16px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:1.25fr 1fr}@media(max-width:860px){.g2{grid-template-columns:1fr}}
+.btn{border:0;background:var(--burg);color:var(--cream);padding:10px 18px;border-radius:999px;font-weight:600;cursor:pointer}.btn:hover{background:var(--burg2)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--blue2)}.btn.ghost:hover{background:var(--blue)}
+.btn.sm{padding:6px 12px;font-size:13px}.btn:disabled{opacity:.4;cursor:not-allowed}
+.stage{position:relative;background:#1b1013;border-radius:16px;overflow:hidden;aspect-ratio:4/3}.stage canvas{width:100%;height:100%;display:block}
+.stage .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e9d9c0;text-align:center;padding:20px}
+.chip{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;background:var(--blue);margin:2px 3px 2px 0}
+.chip.ok{background:#d6ecdf;color:var(--ok)}.chip.warn{background:#fbe6a2;color:var(--warn)}.chip.bad{background:#f2cfd3;color:var(--burg)}
+.id{display:flex;gap:14px;align-items:center}.avatar{width:76px;height:76px;border-radius:50%;background:var(--blue);object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.mute{color:var(--mute)}.small{font-size:13px}.bar{height:8px;border-radius:9px;background:rgba(59,30,36,.1);overflow:hidden}.bar i{display:block;height:100%;background:var(--burg);transition:width .25s}
+#alertBox{display:none;background:var(--burg);color:var(--cream);border-radius:22px;padding:18px 20px;margin-bottom:14px;animation:pulse 1.4s infinite}
+#alertBox h2{font-size:26px}#alertBox .ur{font-size:20px;margin-top:2px;opacity:.9}#alertBox .btn{background:var(--cream);color:var(--burg)}#alertBox .btn.ghost{background:transparent;color:var(--cream);border:1.5px solid var(--cream)}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(114,47,55,.2)}}
+.needs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.need{border:1.5px solid var(--blue2);background:var(--card);border-radius:16px;padding:12px;text-align:left;cursor:pointer;transition:.15s}.need:hover:not(:disabled){background:var(--blue);transform:translateY(-2px)}
+.need:disabled{opacity:.45;cursor:not-allowed}.need b{display:block}.need span{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row.sb{justify-content:space-between}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #eadfb8;vertical-align:top}th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.habit{padding:8px 10px;border-radius:12px;background:#fff;border:1px solid #eadfb8;margin-top:6px;font-size:13px}
+#flash{display:none;margin-top:10px;padding:10px 14px;border-radius:12px;font-size:14px}
+.hide{display:none!important}label.cb{display:flex;gap:6px;align-items:center;font-size:13px}
+:focus-visible{outline:3px solid var(--burg2);outline-offset:2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><div class="wrap">
+<header>
+ <div class="brand"><h1>Nabz-Nama <span class="mute" style="font-size:18px">نبض نما</span></h1><small>Patient face identity &amp; behaviour memory</small></div>
+ <div class="duty">On duty <input id="cg" type="text" value="Nurse" maxlength="40" aria-label="Caregiver name"></div>
+ <nav><button class="tab on" data-t="mon">Monitor</button><button class="tab" data-t="pat">Patients</button><button class="tab" data-t="log">Patient log</button></nav>
+</header>
+
+<!-- ================= MONITOR ================= -->
+<section id="t_mon">
+ <div id="alertBox" role="alert" aria-live="assertive">
+  <div class="mute" style="color:#f0d9b8;font-size:13px">LEARNED BEHAVIOUR DETECTED</div><h2 id="alMsg"></h2><div class="ur" id="alUr" dir="rtl"></div>
+  <div class="small" id="alMeta" style="margin-top:6px;opacity:.85"></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="alOk">I attended - correct</button><button class="btn ghost" id="alNo">False alarm</button></div></div>
+ <div class="grid g2">
+  <div class="card"><div class="stage"><canvas id="cv" width="640" height="480"></canvas><div class="ov" id="camMsg"><div><button class="btn" id="camBtn">Start camera</button><div class="small" style="margin-top:10px">Camera is only used on this device.</div></div></div></div>
+   <div class="row sb" style="margin-top:10px"><span id="stChip" class="chip">Camera off</span><label class="cb"><input type="checkbox" id="voice" checked>Speak alerts</label></div></div>
+  <div class="grid" style="align-content:start">
+   <div class="card"><div class="id"><div class="avatar" id="avatar">?</div><div style="min-width:0"><h2 id="pName">No patient</h2><div class="mute small" id="pSub">Waiting for a face…</div></div></div>
+    <div style="margin-top:12px"><div class="row sb small"><span class="mute">Identity confidence</span><b id="pConf">-</b></div><div class="bar"><i id="pBar" style="width:0"></i></div></div></div>
+   <div class="card"><h3 style="font-size:17px">Behaviour right now</h3><div id="cues" style="margin-top:8px" class="small mute">Verify a patient to read behaviour.</div>
+    <div style="margin-top:10px" class="row sb small"><span class="mute">Expression strength</span><b id="actV">0</b></div><div class="bar"><i id="actBar" style="width:0"></i></div>
+    <div id="matches" style="margin-top:10px"></div></div>
+   <div class="card"><h3 style="font-size:17px">Learned habits <span id="hName" class="mute" style="font-size:14px"></span></h3><div id="habits" class="small mute" style="margin-top:6px">None yet.</div></div>
+  </div></div>
+ <div class="card" style="margin-top:14px"><div class="row sb"><h3 style="font-size:19px" id="logTitle">What did the patient need?</h3><span class="small mute">Tap right after you attend. The face behaviour just before is remembered for this patient.</span></div>
+  <div class="needs" id="needs"></div>
+  <div class="row" style="margin-top:10px"><input id="custom" type="text" placeholder="Something else (e.g. wants TV off)" style="flex:1;min-width:200px" maxlength="60"><button class="btn" id="customGo" disabled>Log custom</button></div>
+  <input id="notes" type="text" placeholder="Note for the next caregiver (optional)" style="margin-top:10px" maxlength="200">
+  <div id="flash"></div></div>
+</section>
+
+<!-- ================= PATIENTS ================= -->
+<section id="t_pat" class="hide">
+ <div class="card"><h2 style="font-size:20px">Enrol a new patient</h2><p class="mute small" style="margin:4px 0 12px">The patient looks at the camera with a <b>relaxed, neutral face</b>. 8 snapshots are taken over ~3 seconds to remember the face and the resting expression.</p>
+  <div class="row"><input id="eName" type="text" placeholder="Patient name or ID *" style="flex:1;min-width:200px" maxlength="60"><input id="eNotes" type="text" placeholder="Notes (optional)" style="flex:1;min-width:200px" maxlength="200"><button class="btn" id="eGo">Capture &amp; enrol</button></div>
+  <div class="small" id="eMsg" style="margin-top:10px"></div>
+  <div class="small mute" id="eCam" style="margin-top:6px">Camera must be running (open the Monitor tab and start it).</div></div>
+ <h2 style="font-size:20px;margin:18px 0 10px">Enrolled patients</h2><div class="pcards" id="pcards"></div>
+</section>
+
+<!-- ================= LOG ================= -->
+<section id="t_log" class="hide">
+ <div class="row" style="margin-bottom:10px"><b>Patient</b><select id="lf" style="border:1.5px solid var(--blue2);background:var(--card);border-radius:12px;padding:8px 12px"></select></div>
+ <div class="card"><h2 style="font-size:20px;margin-bottom:8px">Care log (what each patient needed)</h2><div style="overflow:auto"><table><thead><tr><th>Time</th><th>Patient</th><th>Need</th><th>Face behaviour</th><th>By</th><th></th></tr></thead><tbody id="logRows"></tbody></table></div></div>
+ <div class="card" style="margin-top:14px"><h2 style="font-size:20px;margin-bottom:8px">Alerts raised from learned behaviour</h2><div style="overflow:auto"><table><thead><tr><th>Time</th><th>Patient</th><th>Alert</th><th>Match</th><th>Outcome</th></tr></thead><tbody id="alRows"></tbody></table></div></div>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const J=async(u,o)=>{const r=await fetch(u,o);let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.detail||("Error "+r.status));return j};
+const post=(u,b)=>J(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+let cur=null,last=null,curAlert=null,busy=false,camOn=false,enrolling=false,needs=[];
+const cg=()=>$("cg").value.trim()||"Caregiver";
+// ---------- tabs
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));["mon","pat","log"].forEach(t=>$("t_"+t).classList.toggle("hide",t!==b.dataset.t));
+ if(b.dataset.t==="pat")loadPatients();if(b.dataset.t==="log")loadLog()});
+// ---------- camera
+const vid=document.createElement("video");vid.playsInline=true;vid.muted=true;
+const cv=$("cv"),cx=cv.getContext("2d"),grab=document.createElement("canvas");grab.width=640;grab.height=480;const gx=grab.getContext("2d");
+$("camBtn").onclick=async()=>{try{vid.srcObject=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:"user"}});await vid.play();camOn=true;$("camMsg").classList.add("hide");$("eCam").textContent="Camera running.";loop()}
+ catch(e){$("camMsg").querySelector(".small").textContent="Camera blocked or missing - allow camera access in the browser and try again."}};
+const frameBlob=()=>new Promise(r=>{gx.drawImage(vid,0,0,640,480);grab.toBlob(r,"image/jpeg",.85)});
+const frameURL=()=>{gx.drawImage(vid,0,0,640,480);return grab.toDataURL("image/jpeg",.85)};
+const COL={verified:"#2f9e63",verifying:"#d9a521",unknown:"#c0392b"};
+function draw(){requestAnimationFrame(draw);cx.save();cx.translate(640,0);cx.scale(-1,1);if(camOn&&vid.readyState>=2)cx.drawImage(vid,0,0,640,480);else{cx.fillStyle="#1b1013";cx.fillRect(0,0,640,480)}cx.restore();
+ const r=last;if(!camOn||!r||!r.box)return;const[x,y,w,h]=r.box,X=(1-x-w)*640,Y=y*480,col=COL[r.status]||"#fff";
+ cx.strokeStyle=col;cx.lineWidth=3;cx.strokeRect(X,Y,w*640,h*480);
+ if(r.landmarks){cx.fillStyle=col;for(const i of[...Array(10).keys()].map(k=>k+17).concat([...Array(20).keys()].map(k=>k+48))){const p=r.landmarks[i];cx.beginPath();cx.arc((1-p[0])*640,p[1]*480,2,0,7);cx.fill()}}
+ const label=r.status==="verified"?r.patient.name:r.status==="verifying"?"Verifying…":"Unknown person";cx.font="bold 16px Segoe UI,sans-serif";const tw=cx.measureText(label).width+14;
+ cx.fillStyle=col;cx.fillRect(X,Math.max(0,Y-26),tw,26);cx.fillStyle="#fff";cx.fillText(label,X+7,Math.max(18,Y-8))}
+draw();
+async function loop(){while(camOn){if(!enrolling){try{const r=await fetch("/api/frame",{method:"POST",headers:{"Content-Type":"image/jpeg"},body:await frameBlob()});if(r.ok)onFrame(await r.json())}catch(e){}}await new Promise(r=>setTimeout(r,120))}}
+// ---------- frame handling
+function onFrame(r){last=r;const st=$("stChip");
+ if(r.status==="no_face"){st.className="chip";st.textContent="No face in view";setPatient(null);return}
+ if(r.status==="unknown"){st.className="chip bad";st.textContent="Unknown person"+(r.nearest?" (closest: "+r.nearest+")":"");setPatient(null,"unknown");return}
+ if(r.status==="verifying"){st.className="chip warn";st.textContent="Verifying identity…";return}
+ st.className="chip ok";st.textContent="Identity verified";setPatient(r.patient);
+ $("cues").innerHTML=r.cues.length?r.cues.map(c=>`<span class="chip">${esc(c)}</span>`).join(""):'<span class="mute">Neutral / relaxed face</span>';
+ $("actV").textContent=r.activity.toFixed(1);$("actBar").style.width=Math.min(100,r.activity/8*100)+"%";
+ $("matches").innerHTML=r.matches.length?r.matches.map(m=>`<div class="row sb small"><span>Looks like: <b>${esc(m.label)}</b></span><span class="mute">${Math.round(m.score*100)}% match</span></div>`).join(""):"";
+ if(r.alert)showAlert(r.alert)}
+function setPatient(p,why){
+ if(!p){$("pName").textContent=why==="unknown"?"Unknown person":"No patient";$("pSub").textContent=why==="unknown"?"Not enrolled. Add them in the Patients tab.":"Waiting for a face…";$("avatar").textContent="?";$("avatar").innerHTML="?";$("pBar").style.width="0";$("pConf").textContent="-";
+  $("cues").innerHTML='<span class="mute">Verify a patient to read behaviour.</span>';$("matches").innerHTML="";$("actBar").style.width="0";$("actV").textContent="0";
+  if(cur){cur=null;gate()}return}
+ if(!cur||cur.id!==p.id){cur=p;$("pName").textContent=p.name;$("avatar").innerHTML=`<img src="/api/patients/${p.id}/photo" class="avatar" alt="">`;$("hName").textContent="· "+p.name;$("logTitle").textContent=`What did ${p.name} need?`;gate();loadHabits()}
+ $("pSub").textContent="Verified patient";$("pConf").textContent=Math.round(p.confidence*100)+"%";$("pBar").style.width=p.confidence*100+"%"}
+function gate(){const on=!!cur;document.querySelectorAll(".need").forEach(b=>b.disabled=!on);$("customGo").disabled=!on;if(!on){$("logTitle").textContent="What did the patient need?";$("hName").textContent="";$("habits").innerHTML="None yet."}}
+// ---------- needs & logging
+const SHORT={water:"Gave water",pain_relief:"Pain relief",reposition:"Repositioned",suction:"Airway suction",washroom:"Washroom",food:"Food",temperature:"Hot / cold"};
+async function buildNeeds(){needs=await J("/api/needs");$("needs").innerHTML=needs.map(n=>`<button class="need" data-k="${n.key}" disabled><b>${esc(SHORT[n.key]||n.label)}</b><span dir="rtl">${esc(n.urdu)}</span></button>`).join("");
+ document.querySelectorAll(".need").forEach(b=>b.onclick=()=>logNeed(b.dataset.k))}
+async function logNeed(k){if(!cur)return;flash("Saving…","");try{const j=await post("/api/log",{need:k,caregiver:cg(),notes:$("notes").value});$("notes").value="";flash(j.message,j.usable?(j.habit.learned?"ok":"info"):"warn");loadHabits()}catch(e){flash(e.message,"warn")}}
+$("customGo").onclick=()=>{const v=$("custom").value.trim();if(v){logNeed(v);$("custom").value=""}};
+function flash(m,k){const f=$("flash");f.style.display="block";f.style.background=k==="ok"?"#d6ecdf":k==="warn"?"#fbe6a2":"#CFE0F1";f.textContent=m;clearTimeout(flash.t);flash.t=setTimeout(()=>f.style.display="none",9000)}
+async function loadHabits(){if(!cur)return;const ps=await J("/api/patients");const p=ps.find(x=>x.id===cur.id);if(!p)return;
+ $("habits").innerHTML=p.habits.length?p.habits.map(habitHTML).join(""):"None yet. Log what they need to start teaching the system."}
+const habitHTML=h=>`<div class="habit"><div class="row sb"><b>${esc(h.label)}</b><span class="chip ${h.learned?"ok":"warn"}">${h.learned?"Learned - alerts on":`Learning ${h.samples}/${h.required}`}</span></div><div class="mute">${h.cues.length?"When: "+h.cues.map(esc).join(" + "):"No clear facial cue captured yet"}</div></div>`;
+// ---------- alerts
+function showAlert(a){curAlert=a;$("alertBox").style.display="block";$("alMsg").textContent=a.message;$("alUr").textContent=a.urdu?`${a.patient} - ${a.urdu}`:"";
+ $("alMeta").textContent=`Matched ${Math.round(a.score*100)}% to behaviour learned from ${a.samples} earlier logs · ${a.time}`;beep();
+ if($("voice").checked&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance("Attention. "+a.patient+" "+a.label))}}
+function beep(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.setValueAtTime(.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.start();o.stop(a.currentTime+.5)}catch(e){}}
+const fb=async r=>{if(!curAlert)return;try{await post(`/api/alerts/${curAlert.id}/feedback`,{result:r,caregiver:cg()})}catch(e){}$("alertBox").style.display="none";speechSynthesis&&speechSynthesis.cancel();curAlert=null;loadHabits()};
+$("alOk").onclick=()=>fb("confirmed");$("alNo").onclick=()=>fb("false_alarm");
+// ---------- patients tab
+const snap=ms=>new Promise(r=>setTimeout(r,ms));
+async function capture(n=8){const imgs=[];for(let i=0;i<n;i++){imgs.push(frameURL());await snap(400)}return imgs}
+$("eGo").onclick=async()=>{const name=$("eName").value.trim();if(!name){$("eMsg").textContent="Enter the patient's name first.";return}if(!camOn){$("eMsg").textContent="Start the camera first (Monitor tab).";return}
+ enrolling=true;$("eGo").disabled=true;$("eMsg").textContent="Hold still, look at the camera with a relaxed face…";
+ try{const imgs=await capture();const p=await post("/api/patients",{name,notes:$("eNotes").value,images:imgs}).catch(async e=>{if(/already matches/.test(e.message)&&confirm(e.message+"\n\nEnrol as a new patient anyway?"))return post("/api/patients",{name,notes:$("eNotes").value,images:imgs,force:true});throw e});
+  $("eMsg").innerHTML=`<b style="color:var(--ok)">${esc(p.name)} enrolled.</b> Face identity saved - they will now be recognised automatically.`;$("eName").value=$("eNotes").value="";loadPatients()}
+ catch(e){$("eMsg").innerHTML=`<b style="color:var(--burg)">${esc(e.message)}</b>`}
+ enrolling=false;$("eGo").disabled=false};
+async function loadPatients(){const ps=await J("/api/patients");$("pcards").innerHTML=ps.length?ps.map(p=>`<div class="card"><div class="id"><img class="avatar" src="${p.photo}" alt=""><div><h3 style="font-size:19px">${esc(p.name)}</h3><div class="small mute">${p.faces} face samples · ${p.log_count} logs</div><div class="small mute">${p.notes?esc(p.notes):""}</div></div></div>
+  <div style="margin-top:8px">${p.habits.length?p.habits.map(habitHTML).join(""):'<div class="small mute">No habits learned yet.</div>'}</div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-re="${p.id}">Re-capture face</button><button class="btn ghost sm" data-del="${p.id}" data-n="${esc(p.name)}">Delete</button></div></div>`).join(""):'<div class="mute">No patients enrolled yet.</div>';
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm(`Delete ${b.dataset.n} and all their logs and learned habits?`)){await J("/api/patients/"+b.dataset.del,{method:"DELETE"});loadPatients()}});
+ document.querySelectorAll("[data-re]").forEach(b=>b.onclick=async()=>{if(!camOn){alert("Start the camera first (Monitor tab).");return}enrolling=true;b.textContent="Capturing…";
+  try{await post(`/api/patients/${b.dataset.re}/recalibrate`,{name:"x",images:await capture()});b.textContent="Done"}catch(e){alert(e.message);b.textContent="Re-capture face"}enrolling=false;loadPatients()})}
+// ---------- log tab
+async function loadLog(){const ps=await J("/api/patients"),sel=$("lf"),v=sel.value;sel.innerHTML='<option value="">All patients</option>'+ps.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");sel.value=v;
+ const q=sel.value?"?patient_id="+sel.value:"";const[L,A]=await Promise.all([J("/api/log"+q),J("/api/alerts"+q)]);
+ $("logRows").innerHTML=L.length?L.map(l=>`<tr><td>${esc(l.time)}</td><td><b>${esc(l.patient)}</b></td><td>${esc(l.label)}${l.kind==="negative"?' <span class="chip bad">false alarm</span>':l.source==="alert_feedback"?' <span class="chip ok">confirmed alert</span>':""}</td><td>${l.cues.length?l.cues.map(esc).join(", "):'<span class="mute">no clear cue</span>'}${l.usable?"":' <span class="chip warn">not used</span>'}${l.notes?`<div class="mute small">${esc(l.notes)}</div>`:""}</td><td>${esc(l.caregiver)}</td><td><button class="btn ghost sm" data-ld="${l.id}">Remove</button></td></tr>`).join(""):'<tr><td colspan="6" class="mute">No logs yet.</td></tr>';
+ document.querySelectorAll("[data-ld]").forEach(b=>b.onclick=async()=>{await J("/api/log/"+b.dataset.ld,{method:"DELETE"});loadLog()});
+ $("alRows").innerHTML=A.length?A.map(a=>`<tr><td>${esc(a.time)}</td><td><b>${esc(a.patient)}</b></td><td>${esc(a.message)}</td><td>${Math.round(a.score*100)}%</td><td><span class="chip ${a.status==="confirmed"?"ok":a.status==="false_alarm"?"bad":"warn"}">${a.status==="open"?"unanswered":a.status.replace("_"," ")}</span></td></tr>`).join(""):'<tr><td colspan="5" class="mute">No alerts yet. They appear once a behaviour has been learned.</td></tr>'}
+$("lf").onchange=loadLog;
+buildNeeds();gate();
+</script></body></html>
